@@ -72,6 +72,19 @@ static int require_admin(struct mg_connection *c, struct mg_http_message *hm) {
   return 1;
 }
 
+/* Reply 401 and return 0 unless the request carries a valid session token
+ * for either role (student or admin). Used to gate the general API routes
+ * so the app can only be used after logging in. */
+static int require_login(struct mg_connection *c, struct mg_http_message *hm) {
+  char token[128];
+  extract_bearer(hm, token, sizeof(token));
+  if (!auth_is_valid(token)) {
+    mg_http_reply(c, 401, JSON_CT, "{\"error\":\"login required\"}");
+    return 0;
+  }
+  return 1;
+}
+
 /* --- route handlers ------------------------------------------------------- */
 
 static void handle_login(struct mg_connection *c, struct mg_http_message *hm) {
@@ -178,13 +191,13 @@ static void fn(struct mg_connection *c, int ev, void *ev_data) {
     handle_login(c, hm);
 
   } else if (is_get && mg_match(hm->uri, mg_str("/api/complaints"), NULL)) {
-    handle_list(c);
+    if (require_login(c, hm)) handle_list(c);
 
   } else if (is_post && mg_match(hm->uri, mg_str("/api/complaints"), NULL)) {
-    handle_add(c, hm);
+    if (require_login(c, hm)) handle_add(c, hm);
 
   } else if (is_get && mg_match(hm->uri, mg_str("/api/stats"), NULL)) {
-    handle_stats(c);
+    if (require_login(c, hm)) handle_stats(c);
 
   } else if (is_delete &&
              mg_match(hm->uri, mg_str("/api/complaints/resolved"), NULL)) {
@@ -195,7 +208,7 @@ static void fn(struct mg_connection *c, int ev, void *ev_data) {
     if (require_admin(c, hm)) handle_update_status(c, hm, cap_to_int(caps[0]));
 
   } else if (is_get && mg_match(hm->uri, mg_str("/api/complaints/*"), caps)) {
-    handle_get_one(c, cap_to_int(caps[0]));
+    if (require_login(c, hm)) handle_get_one(c, cap_to_int(caps[0]));
 
   } else if (mg_match(hm->uri, mg_str("/api/#"), NULL)) {
     /* Any other /api/* path or unsupported method -> JSON 404. */

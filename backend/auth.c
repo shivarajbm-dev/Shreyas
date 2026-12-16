@@ -12,12 +12,25 @@
 #include "mongoose.h"  /* for mg_random_str() - a strong RNG source */
 
 #include <string.h>
+#include <stdlib.h>    /* for getenv() */
 
-/* Demo credentials (Global Constraints). Demo only - not secure. */
-#define STUDENT_USER "student"
-#define STUDENT_PASS "student123"
-#define ADMIN_USER   "admin"
-#define ADMIN_PASS   "admin123"
+/*
+ * Default demo credentials (Global Constraints / PPT slides 19 & 23). Demo
+ * only - not secure. They can be overridden at deploy time without changing
+ * code via the STUDENT_USER/STUDENT_PASS/ADMIN_USER/ADMIN_PASS environment
+ * variables; when unset, these demo defaults apply so the demo works
+ * out of the box.
+ */
+#define DEF_STUDENT_USER "student"
+#define DEF_STUDENT_PASS "student123"
+#define DEF_ADMIN_USER   "admin"
+#define DEF_ADMIN_PASS   "admin123"
+
+/* Return the environment value for `name`, or `def` when unset/empty. */
+static const char *env_or(const char *name, const char *def) {
+  const char *v = getenv(name);
+  return (v != NULL && v[0] != '\0') ? v : def;
+}
 
 /* Token buffers: TOKEN_SIZE-1 random alphanumeric chars + NUL. */
 #define TOKEN_SIZE 49
@@ -40,11 +53,13 @@ const char *auth_login(const char *role, const char *user, const char *pass) {
   if (role == NULL || user == NULL || pass == NULL) return NULL;
 
   if (strcmp(role, "admin") == 0) {
-    if (strcmp(user, ADMIN_USER) == 0 && strcmp(pass, ADMIN_PASS) == 0) {
+    if (strcmp(user, env_or("ADMIN_USER", DEF_ADMIN_USER)) == 0 &&
+        strcmp(pass, env_or("ADMIN_PASS", DEF_ADMIN_PASS)) == 0) {
       return g_admin_token;
     }
   } else if (strcmp(role, "student") == 0) {
-    if (strcmp(user, STUDENT_USER) == 0 && strcmp(pass, STUDENT_PASS) == 0) {
+    if (strcmp(user, env_or("STUDENT_USER", DEF_STUDENT_USER)) == 0 &&
+        strcmp(pass, env_or("STUDENT_PASS", DEF_STUDENT_PASS)) == 0) {
       return g_student_token;
     }
   }
@@ -55,4 +70,11 @@ int auth_is_admin(const char *bearer_token) {
   auth_ensure_init();
   if (bearer_token == NULL || bearer_token[0] == '\0') return 0;
   return strcmp(bearer_token, g_admin_token) == 0 ? 1 : 0;
+}
+
+int auth_is_valid(const char *bearer_token) {
+  auth_ensure_init();
+  if (bearer_token == NULL || bearer_token[0] == '\0') return 0;
+  return (strcmp(bearer_token, g_admin_token) == 0 ||
+          strcmp(bearer_token, g_student_token) == 0) ? 1 : 0;
 }

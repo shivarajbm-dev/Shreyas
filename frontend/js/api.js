@@ -62,6 +62,13 @@
         if (txt) {
           try { data = JSON.parse(txt); } catch (e) { data = null; }
         }
+        /* An authenticated call that comes back 401 means the stored token is
+           missing/expired (e.g. the server restarted). Clear it and send the
+           user back to the login page rather than showing an error. */
+        if (res.status === 401 && auth) {
+          clearSession();
+          window.location.replace('index.html');
+        }
         return { ok: res.ok, status: res.status, data: data };
       });
     });
@@ -90,7 +97,7 @@
 
   // GET /api/complaints -> [ {id,room,category,description,status}, ... ]
   function getComplaints() {
-    return request('GET', '/api/complaints').then(function (res) {
+    return request('GET', '/api/complaints', null, true).then(function (res) {
       if (res.ok && Array.isArray(res.data)) return res.data;
       if (res.ok && res.data == null) return [];
       throw mkError(res, 'Could not load complaints');
@@ -99,7 +106,7 @@
 
   // GET /api/complaints/{id} -> one object, or null if 404 / not found
   function getComplaint(id) {
-    return request('GET', '/api/complaints/' + encodeURIComponent(id))
+    return request('GET', '/api/complaints/' + encodeURIComponent(id), null, true)
       .then(function (res) {
         if (res.status === 404) return null;
         if (res.ok && res.data && typeof res.data.id !== 'undefined') return res.data;
@@ -112,7 +119,7 @@
   function submitComplaint(room, category, description) {
     return request('POST', '/api/complaints', {
       room: Number(room), category: category, description: description
-    }).then(function (res) {
+    }, true).then(function (res) {
       if (res.ok && res.data && typeof res.data.id !== 'undefined') return res.data;
       throw mkError(res, 'Could not submit complaint');
     });
@@ -139,7 +146,7 @@
 
   // GET /api/stats -> { total, pending, resolved }
   function getStats() {
-    return request('GET', '/api/stats').then(function (res) {
+    return request('GET', '/api/stats', null, true).then(function (res) {
       if (res.ok && res.data) return res.data;
       throw mkError(res, 'Could not load stats');
     });

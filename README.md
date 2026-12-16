@@ -55,9 +55,12 @@ with **Docker** and deployed free on **Render**.
 | Student | `student` | `student123` |
 | Admin | `admin` | `admin123` |
 
-> **Note:** These credentials are hard-coded **for demonstration purposes only** and
-> are **not secure for production use**. A real deployment would replace them with
-> proper user accounts and hashed passwords.
+> **Note:** These default credentials are **for demonstration purposes only** and are
+> **not secure for production use**. A real deployment would replace them with proper
+> user accounts and hashed passwords. Without changing any code you can override the
+> defaults at deploy time by setting the `STUDENT_USER`, `STUDENT_PASS`, `ADMIN_USER`,
+> and `ADMIN_PASS` environment variables (e.g. as secrets on Render); when they are
+> unset, the demo defaults above apply so the demo still works out of the box.
 
 ---
 
@@ -133,15 +136,18 @@ Project/
 
 ## API overview
 
-All responses are JSON. Admin-only routes require an `Authorization: Bearer <token>`
-header.
+All responses are JSON. Every `/api` route **except** `POST /api/login` requires an
+`Authorization: Bearer <token>` header from a logged-in user; the two admin routes
+(update status, delete resolved) additionally require an **admin** token. Requests
+without a valid token are rejected with `401`. ("Who" below: *any* = any logged-in
+user, student or admin.)
 
 | Method & path | Who | Purpose |
 |---|---|---|
-| `POST /api/login` | both | Log in → `{ok, role, token}` or `401` |
-| `GET /api/complaints` | both | List all complaints (`[]` when empty) |
-| `GET /api/complaints/{id}` | both | Fetch one complaint, or `404` |
-| `POST /api/complaints` | student | Submit a new complaint (starts **Pending**) |
+| `POST /api/login` | public | Log in → `{ok, role, token}` or `401` |
+| `GET /api/complaints` | any | List all complaints (`[]` when empty) |
+| `GET /api/complaints/{id}` | any | Fetch one complaint, or `404` |
+| `POST /api/complaints` | any | Submit a new complaint (starts **Pending**) |
 | `PUT /api/complaints/{id}/status` | admin | Update status (`400` on invalid status) |
 | `DELETE /api/complaints/resolved` | admin | Delete all Resolved → `{deleted: N}` |
-| `GET /api/stats` | both | Dashboard counts `{total, pending, resolved}` |
+| `GET /api/stats` | any | Dashboard counts `{total, pending, resolved}` |

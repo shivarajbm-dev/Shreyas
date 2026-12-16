@@ -23,4 +23,11 @@ const char *auth_login(const char *role, const char *user, const char *pass);
  */
 int auth_is_admin(const char *bearer_token);
 
+/*
+ * Returns 1 if bearer_token is a currently valid session token for EITHER
+ * role (student or admin), otherwise 0. Used to require a login on the
+ * general API routes. A NULL or empty token is never valid.
+ */
+int auth_is_valid(const char *bearer_token);
+
 #endif /* AUTH_H */
