@@ -1,0 +1,11 @@
+# Render Blueprint — deploy Hostel Connect as a free Docker web service.
+# Render injects the PORT environment variable; the C server reads it.
+# Note: the free tier has no persistent disk, so the SQLite file resets on
+# sleep/redeploy. That is acceptable here because the server re-seeds the
+# sample complaints on startup (db_seed_if_empty), so the demo is never empty.
+services:
+  - type: web
+    name: hostel-connect
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free

@@ -1,0 +1,16 @@
+# Compiled server binary
+backend/server
+backend/server.exe
+
+# Object files
+*.o
+
+# SQLite database files (generated at runtime / tests)
+*.db
+
+# Test binary
+test_db
+test_db.exe
+
+# Runtime data directory (SQLite file lives here in Docker)
+/data/

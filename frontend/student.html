@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal — Hostel Connect</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand">
+        <span class="brand-title">Hostel Connect</span>
+        <span class="brand-tag">Student portal</span>
+      </div>
+      <button id="logout-btn" class="btn btn-ghost" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container two-col">
+
+      <!-- Submit + Track -->
+      <div class="stack">
+        <section class="card" aria-labelledby="submit-title">
+          <p class="eyebrow">New ticket</p>
+          <h2 id="submit-title" class="section-title">Submit a complaint</h2>
+          <form id="complaint-form" autocomplete="off">
+            <div class="form-row">
+              <div class="field">
+                <label for="room">Room number</label>
+                <input type="number" id="room" name="room" min="1"
+                       placeholder="204" required />
+              </div>
+              <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                  <option value="Water">Water</option>
+                  <option value="Electrical">Electrical</option>
+                  <option value="Wi-Fi">Wi-Fi</option>
+                  <option value="Cleaning">Cleaning</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea id="description" name="description"
+                        placeholder="Describe the issue..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-block">Submit complaint</button>
+            <div id="submit-msg" class="msg hidden" role="status"></div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="track-title">
+          <p class="eyebrow">Lookup</p>
+          <h2 id="track-title" class="section-title">Track complaint by ID</h2>
+          <div class="toolbar">
+            <div class="field grow">
+              <label for="track-id">Complaint ID</label>
+              <input type="number" id="track-id" placeholder="1001" />
+            </div>
+            <button id="track-btn" class="btn" type="button">Track</button>
+          </div>
+          <div id="track-result" class="track-result hidden"></div>
+        </section>
+      </div>
+
+      <!-- My complaints -->
+      <section class="card" aria-labelledby="list-title">
+        <p class="eyebrow">History</p>
+        <h2 id="list-title" class="section-title">My complaints</h2>
+        <div id="complaints-list" class="complaint-list">
+          <div class="empty-state">Loading...</div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>

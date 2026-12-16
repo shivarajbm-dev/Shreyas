@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Hostel Connect</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand">
+        <span class="brand-title">Hostel Connect</span>
+        <span class="brand-tag">Admin dashboard</span>
+      </div>
+      <button id="logout-btn" class="btn btn-ghost" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container stack">
+
+      <!-- Stats -->
+      <section aria-label="Statistics">
+        <div class="stats-row">
+          <div class="stat-card stat-total">
+            <div class="stat-label">Total complaints</div>
+            <div class="stat-value" id="stat-total">-</div>
+          </div>
+          <div class="stat-card stat-pending">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="stat-pending">-</div>
+          </div>
+          <div class="stat-card stat-resolved">
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value" id="stat-resolved">-</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Complaints table -->
+      <section class="card" aria-labelledby="table-title">
+        <p class="eyebrow">Management</p>
+        <h2 id="table-title" class="section-title">All complaints</h2>
+
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="search-id">Search by ID</label>
+            <input type="number" id="search-id" placeholder="1001" />
+          </div>
+          <button id="search-btn" class="btn" type="button">Search</button>
+          <button id="clear-btn" class="btn btn-ghost" type="button">Show all</button>
+          <button id="delete-resolved-btn" class="btn btn-danger" type="button">
+            Delete resolved
+          </button>
+        </div>
+
+        <div id="admin-msg" class="msg hidden" role="status"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Room</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="complaints-body">
+              <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

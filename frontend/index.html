@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hostel Connect — Smart Hostel Complaint Management System</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="landing">
+  <main class="container">
+    <p class="eyebrow">C Programming Project</p>
+    <h1 class="hero-title">Hostel Connect</h1>
+    <p class="hero-sub">Smart Hostel Complaint Management System</p>
+
+    <div class="login-grid">
+      <!-- Student portal -->
+      <section class="login-card">
+        <h2>Student portal</h2>
+        <p class="role-note">Submit complaints, track status, view your tickets.</p>
+        <form id="student-form" autocomplete="off">
+          <div class="field">
+            <label for="student-user">Username</label>
+            <input type="text" id="student-user" name="username"
+                   placeholder="student" required />
+          </div>
+          <div class="field">
+            <label for="student-pass">Password</label>
+            <input type="password" id="student-pass" name="password"
+                   placeholder="student123" required />
+          </div>
+          <button type="submit" class="btn btn-block">Login</button>
+          <div id="student-error" class="msg msg-error hidden" role="alert"></div>
+        </form>
+      </section>
+
+      <!-- Admin portal -->
+      <section class="login-card">
+        <h2>Admin portal</h2>
+        <p class="role-note">Review complaints, update status, manage the dashboard.</p>
+        <form id="admin-form" autocomplete="off">
+          <div class="field">
+            <label for="admin-user">Username</label>
+            <input type="text" id="admin-user" name="username"
+                   placeholder="admin" required />
+          </div>
+          <div class="field">
+            <label for="admin-pass">Password</label>
+            <input type="password" id="admin-pass" name="password"
+                   placeholder="admin123" required />
+          </div>
+          <button type="submit" class="btn btn-block">Login</button>
+          <div id="admin-error" class="msg msg-error hidden" role="alert"></div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function wire(formId, errorId, role, dest) {
+        var form = document.getElementById(formId);
+        var errBox = document.getElementById(errorId);
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          errBox.classList.add('hidden');
+          var btn = form.querySelector('button[type="submit"]');
+          var user = form.querySelector('input[name="username"]').value.trim();
+          var pass = form.querySelector('input[name="password"]').value;
+
+          btn.disabled = true;
+          btn.textContent = 'Signing in...';
+
+          window.login(role, user, pass)
+            .then(function () {
+              window.location.href = dest;
+            })
+            .catch(function (err) {
+              errBox.textContent = err && err.message
+                ? err.message
+                : 'Login failed. Please try again.';
+              errBox.classList.remove('hidden');
+              btn.disabled = false;
+              btn.textContent = 'Login';
+            });
+        });
+      }
+
+      wire('student-form', 'student-error', 'student', 'student.html');
+      wire('admin-form', 'admin-error', 'admin', 'admin.html');
+    })();
+  </script>
+</body>
+</html>
